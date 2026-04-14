@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+    :root {
+        --primary: #820080;
+        --primary-light: #b34db3;
+        --primary-glow: rgba(130, 0, 128, 0.2);
+        --bg-light: #ffffff;
+        --bg-card: rgba(245, 240, 250, 0.8);
+        --bg-card-hover: rgba(240, 230, 250, 0.9);
+        --text: #1a1a2e;
+        --text-muted: rgba(26, 26, 46, 0.6);
+        --error: #ff4d6a;
+        --error-glow: rgba(255, 77, 106, 0.25);
+        --success: #00d4aa;
+        --success-glow: rgba(0, 212, 170, 0.25);
+        --border: rgba(130, 0, 128, 0.25);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+        font-family: 'Inter', sans-serif;
+        background: var(--bg-light);
+        color: var(--text);
+        line-height: 1.6;
+        min-height: 100vh;
+    }
+
+    .container {
+        max-width: 700px;
+        margin: 0 auto;
+        padding: 40px 20px;
+    }
+
+    .astra-section {
+        text-align: center;
+        margin-bottom: 35px;
+    }
+
+    .astra-avatar-wrapper {
+        position: relative;
+        display: inline-block;
+        margin-bottom: 16px;
+    }
+
+    .astra-avatar {
+        width: 140px;
+        height: 140px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 3px solid var(--primary);
+        box-shadow: 
+            0 0 20px var(--primary-glow),
+            0 0 40px var(--primary-glow),
+            inset 0 0 20px rgba(130, 0, 128, 0.2);
+        animation: pulse 3s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+        0%, 100% { box-shadow: 0 0 20px var(--primary-glow), 0 0 40px var(--primary-glow); }
+        50% { box-shadow: 0 0 30px var(--primary-glow), 0 0 60px var(--primary-glow); }
+    }
+
+    .astra-name {
+        font-size: 1.2rem;
+        font-weight: 600;
+        color: var(--primary);
+        letter-spacing: 0.5px;
+    }
+
+    .astra-status {
+        font-size: 0.8rem;
+        color: var(--text-muted);
+        margin-top: 4px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+    }
+
+    .status-dot {
+        width: 8px;
+        height: 8px;
+        background: var(--success);
+        border-radius: 50%;
+        box-shadow: 0 0 10px var(--success-glow);
+        animation: blink 2s ease-in-out infinite;
+    }
+
+    @keyframes blink {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.5; }
+    }
+
+    .step-indicator {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 16px;
+        margin-bottom: 30px;
+        opacity: 0;
+        animation: fadeIn 0.6s ease 0.3s forwards;
+    }
+
+    .step {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 10px 20px;
+        background: white;
+        border: 2px solid rgba(130, 0, 128, 0.2);
+        border-radius: 25px;
+        font-size: 0.9rem;
+        color: var(--text-muted);
+        transition: all 0.3s ease;
+        backdrop-filter: blur(10px);
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+    }
+
+    #step1.active {
+        border-color: var(--error);
+        color: var(--text);
+        box-shadow: 0 0 15px var(--error-glow), 0 4px 12px rgba(0, 0, 0, 0.08);
+        background: rgba(255, 77, 106, 0.08);
+    }
+
+    #step1.completed {
+        border-color: rgba(255, 77, 106, 0.3);
+        color: var(--text-muted);
+        background: rgba(255, 77, 106, 0.05);
+    }
+
+    #step2.active {
+        border-color: var(--success);
+        color: var(--text);
+        box-shadow: 0 0 15px var(--success-glow), 0 4px 12px rgba(0, 0, 0, 0.08);
+        background: rgba(0, 212, 170, 0.08);
+    }
+
+    #step2.completed {
+        border-color: rgba(0, 212, 170, 0.3);
+        color: var(--text-muted);
+        background: rgba(0, 212, 170, 0.05);
+    }
+
+    .step-number {
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        background: rgba(130, 0, 128, 0.1);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 600;
+        font-size: 0.75rem;
+    }
+
+    #step1.active .step-number { background: var(--error); color: white; }
+    #step2.active .step-number { background: var(--success); color: white; }
+
+    .step-arrow {
+        color: var(--primary-light);
+        font-size: 1rem;
+        opacity: 0.5;
+    }
+
+    .accordion-block {
+        margin-bottom: 20px;
+        opacity: 0;
+        transform: translateY(20px);
+        animation: slideUp 0.6s ease forwards;
+    }
+
+    .accordion-block.hidden { display: none; }
+
+    .accordion-header {
+        background: white;
+        border: 2px solid var(--border);
+        border-radius: 16px;
+        padding: 20px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        backdrop-filter: blur(10px);
+        box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+    }
+
+    .accordion-header:hover {
+        background: var(--bg-card);
+        border-color: var(--primary-light);
+        box-shadow: 0 4px 20px var(--primary-glow), 0 4px 12px rgba(0, 0, 0, 0.08);
+        transform: translateY(-2px);
+    }
+
+    .accordion-header.error {
+        border-color: var(--error);
+        background: rgba(255, 77, 106, 0.05);
+    }
+
+    .accordion-header.error:hover {
+        box-shadow: 0 4px 20px var(--error-glow), 0 4px 12px rgba(0, 0, 0, 0.08);
+    }
+
+    .accordion-header.success {
+        border-color: var(--success);
+        background: rgba(0, 212, 170, 0.05);
+    }
+
+    .accordion-header.success:hover {
+        box-shadow: 0 4px 20px var(--success-glow), 0 4px 12px rgba(0, 0, 0, 0.08);
+    }
+
+    .accordion-header.active {
+        border-color: var(--primary);
+        box-shadow: 0 4px 25px var(--primary-glow), 0 4px 12px rgba(0, 0, 0, 0.08);
+    }
+
+    .accordion-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.4rem;
+        flex-shrink: 0;
+        background: rgba(130, 0, 128, 0.1);
+    }
+
+    .accordion-header.error .accordion-icon {
+        background: var(--error);
+        color: white;
+        box-shadow: 0 0 15px var(--error-glow);
+    }
+
+    .accordion-header.success .accordion-icon {
+        background: var(--success);
+        color: white;
+        box-shadow: 0 0 15px var(--success-glow);
+    }
+
+    .accordion-title-block { flex: 1; text-align: left; }
+
+    .accordion-title {
+        font-size: 1.1rem;
+        font-weight: 600;
+        margin-bottom: 2px;
+        color: var(--text);
+    }
+
+    .accordion-subtitle {
+        font-size: 0.8rem;
+        color: var(--text-muted);
+    }
+
+    .accordion-arrow {
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        background: rgba(130, 0, 128, 0.1);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: transform 0.3s ease;
+        font-size: 1rem;
+        color: var(--primary);
+    }
+
+    .accordion-header.active .accordion-arrow {
+        transform: rotate(180deg);
+    }
+
+    .accordion-content {
+        max-height: 0;
+        overflow: hidden;
+        transition: max-height 0.5s ease, opacity 0.3s ease;
+        opacity: 0;
+    }
+
+    .accordion-content.expanded {
+        max-height: 1000px;
+        opacity: 1;
+    }
+
+    .content-inner {
+        background: white;
+        border: 2px solid var(--border);
+        border-top: none;
+        border-radius: 0 0 16px 16px;
+        padding: 20px;
+        backdrop-filter: blur(10px);
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+    }
+
+    .accordion-header.error + .accordion-content .content-inner {
+        border-color: var(--error);
+    }
+
+    .accordion-header.success + .accordion-content .content-inner {
+        border-color: var(--success);
+    }
+
+    .content-text {
+        font-size: 0.95rem;
+        line-height: 1.7;
+        color: var(--text);
+        margin-bottom: 12px;
+    }
+
+    /* Зеленые блоки с примерами */
+    .example-list { margin-top: 15px; }
+    
+    .example-item {
+        background: rgba(0, 212, 170, 0.08);
+        border-left: 3px solid var(--success);
+        padding: 14px 18px;
+        margin-bottom: 10px;
+        border-radius: 0 10px 10px 0;
+        font-size: 0.9rem;
+        line-height: 1.5;
+    }
+
+    .example-category {
+        font-weight: 600;
+        color: var(--primary);
+        margin-bottom: 4px;
+        display: block;
+    }
+
+    /* Блок с лампочкой */
+    .lightbulb-conclusion {
+        margin-top: 16px;
+        padding: 14px 16px;
+        background: rgba(130, 0, 128, 0.08);
+        border-radius: 10px;
+        border-left: 3px solid var(--primary);
+        font-size: 0.9rem;
+        line-height: 1.6;
+        color: var(--text);
+    }
+
+    .accordion-content.expanded .content-inner {
+        animation: hologramIn 0.4s ease;
+    }
+
+    @keyframes hologramIn {
+        from { opacity: 0; transform: scale(0.98); filter: blur(5px); }
+        to { opacity: 1; transform: scale(1); filter: blur(0); }
+    }
+
+    @keyframes fadeIn { to { opacity: 1; } }
+    @keyframes slideUp {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 768px) {
+        .container { padding: 20px 16px; }
+        .astra-avatar { width: 120px; height: 120px; }
+        .step-indicator { flex-direction: column; gap: 8px; }
+        .step-arrow { transform: rotate(90deg); }
+        .accordion-header { padding: 16px 14px; }
+        .accordion-title { font-size: 1rem; }
+        .accordion-icon { width: 36px; height: 36px; font-size: 1.2rem; }
+        .content-inner { padding: 18px 14px; }
+        .content-text { font-size: 0.9rem; }
+    }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+    <div class="astra-section">
+        <div class="astra-avatar-wrapper">
+            <img src="1.png" alt="Астра" class="astra-avatar">
+        </div>
+        <div class="astra-name">AI-помощник Астра</div>
+        <div class="astra-status">
+            <span class="status-dot"></span>
+            <span>онлайн</span>
+        </div>
+    </div>
+
+    <div class="step-indicator" id="stepIndicator">
+        <div class="step active" id="step1">
+            <span class="step-number">1</span>
+            <span>Ошибка</span>
+        </div>
+        <div class="step-arrow">→</div>
+        <div class="step" id="step2">
+            <span class="step-number">2</span>
+            <span>Решение</span>
+        </div>
+    </div>
+
+    <!-- Block 1: Error (без выделения) -->
+    <div class="accordion-block" id="block1">
+        <div class="accordion-header error" onclick="toggleAccordion(1)">
+            <div class="accordion-icon">⚠️</div>
+            <div class="accordion-title-block">
+                <div class="accordion-title">Частая ошибка</div>
+                <div class="accordion-subtitle">Нажми, чтобы раскрыть</div>
+            </div>
+            <div class="accordion-arrow">▼</div>
+        </div>
+        <div class="accordion-content" id="content1">
+            <div class="content-inner">
+                <p class="content-text">
+                    Кандидат не дает конкретных деталей, только общие слова.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Block 2: Solution (с зелеными примерами) -->
+    <div class="accordion-block hidden" id="block2">
+        <div class="accordion-header success" onclick="toggleAccordion(2)">
+            <div class="accordion-icon">✨</div>
+            <div class="accordion-title-block">
+                <div class="accordion-title">Решение</div>
+                <div class="accordion-subtitle">Нажми, чтобы раскрыть</div>
+            </div>
+            <div class="accordion-arrow">▼</div>
+        </div>
+        <div class="accordion-content" id="content2">
+            <div class="content-inner">
+                <p class="content-text">
+                    Не принимай общие ответы. Используй уточняющие вопросы к деталям, чтобы «пробить» обобщения.
+                </p>
+                
+                <div class="example-list">
+                    <div class="example-item">
+                        <span class="example-category">Работа в команде:</span>
+                        «Наш отдел теперь согласовывает годовой план закупок за 2 недели вместо 1,5 месяцев».
+                    </div>
+                    <div class="example-item">
+                        <span class="example-category">Управление изменениями:</span>
+                        «Я разработал политику «трех коридоров» для логистики: теперь у нас всегда есть три независимых маршрута, которые тестируются раз в квартал».
+                    </div>
+                    <div class="example-item">
+                        <span class="example-category">Ориентация на результат:</span>
+                        «В проекте время обработки заявок сократилось на 60% — с 5 до 2 дней».
+                    </div>
+                </div>
+
+                <!-- Лампочка с основным выводом -->
+                <div class="lightbulb-conclusion">
+                    💡 Конкретика = доверие. Цифры, сроки, факты — вот что показывает реальный опыт кандидата.
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    let block1Opened = false;
+
+    function toggleAccordion(blockNumber) {
+        const header = document.querySelector(`#block${blockNumber} .accordion-header`);
+        const content = document.getElementById(`content${blockNumber}`);
+        const isExpanded = content.classList.contains('expanded');
+
+        if (blockNumber === 1) {
+            if (!block1Opened) {
+                header.classList.add('active');
+                content.classList.add('expanded');
+                block1Opened = true;
+                
+                setTimeout(() => {
+                    document.getElementById('block2').classList.remove('hidden');
+                    document.getElementById('step2').classList.add('active');
+                    document.getElementById('step1').classList.remove('active');
+                    document.getElementById('step1').classList.add('completed');
+                    
+                    setTimeout(() => {
+                        document.getElementById('block2').scrollIntoView({ 
+                            behavior: 'smooth', 
+                            block: 'center' 
+                        });
+                    }, 300);
+                }, 800);
+            } else {
+                if (isExpanded) {
+                    header.classList.remove('active');
+                    content.classList.remove('expanded');
+                } else {
+                    header.classList.add('active');
+                    content.classList.add('expanded');
+                }
+            }
+        } else if (blockNumber === 2) {
+            if (isExpanded) {
+                header.classList.remove('active');
+                content.classList.remove('expanded');
+            } else {
+                header.classList.add('active');
+                content.classList.add('expanded');
+            }
+        }
+    }
+</script>
+
+</body>
+</html>
